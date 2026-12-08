@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    
+    <radialGradient id="bg-grad" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#07222B" />
+      <stop offset="100%" stop-color="#020B0F" />
+    </radialGradient>
+
+    
+    <linearGradient id="v-grad" x1="103" y1="192" x2="420" y2="131" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#225F6E" />
+      <stop offset="50%" stop-color="#33737C" />
+      <stop offset="100%" stop-color="#2A6B78" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="512" height="512" fill="url(#bg-grad)" />
+
+  
+  <g fill="none" stroke="#184A57" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    
+    <polygon points="242,120 380.56,192 380.56,336 242,408 103.44,336 103.44,192" />
+
+    
+    <polygon points="242,192 311.28,228 311.28,300 242,336 172.72,300 172.72,228" />
+
+    
+    <line x1="242" y1="120" x2="242" y2="408" />
+    <line x1="103.44" y1="192" x2="380.56" y2="336" />
+    <line x1="380.56" y1="192" x2="103.44" y2="336" />
+
+    
+    <line x1="242" y1="120" x2="103.44" y2="336" />
+    <line x1="242" y1="120" x2="380.56" y2="336" />
+    <line x1="103.44" y1="336" x2="380.56" y2="336" />
+    <line x1="103.44" y1="192" x2="380.56" y2="192" />
+  </g>
+
+  
+  <g fill="none" stroke="url(#v-grad)" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <polyline points="103.44,192 242,408 408.64,148.23" />
+  </g>
+
+  
+  <polygon points="419.44,131.40 412.44,167.31 407.56,149.92 389.72,152.73" fill="#2A6B78" />
+</svg>

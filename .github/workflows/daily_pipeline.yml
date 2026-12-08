@@ -1,0 +1,81 @@
+name: Daily Sector Intelligence Pipeline
+
+'on':
+  schedule:
+    # India post-market: 4:00 PM IST = 10:30 UTC (Monday to Friday)
+    - cron: '30 10 * * 1-5'
+    # US post-market: 4:00 AM IST = 22:30 UTC (Monday to Friday)
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: 'Pipeline run type'
+        required: true
+        default: 'manual'
+        type: choice
+        options:
+          - manual
+          - india_postmarket
+          - us_postmarket
+          - full_refresh
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('pipeline/requirements.txt') }}
+          restore-keys: |
+            pip-
+
+      - name: Install dependencies
+        run: pip install -r pipeline/requirements.txt
+
+      - name: Determine run type
+        id: run-type
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" -lt 15 ]; then
+              echo "run_type=india_postmarket" >> $GITHUB_OUTPUT
+            else
+              echo "run_type=us_postmarket" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "run_type=${{ inputs.run_type || 'manual' }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run pipeline orchestrator
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          RUN_TYPE: ${{ steps.run-type.outputs.run_type }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: python -m pipeline.main
+
+      - name: Upload execution logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-logs-${{ github.run_id }}
+          path: pipeline/logs/
+          retention-days: 7
